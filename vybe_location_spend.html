@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vybe — Location-Level Ad Spend</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#0f172a}
+.hdr{background:#0f172a;padding:16px 32px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.hdr h1{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.hdr span{font-size:12px;color:#64748b}
+.hdr a{font-size:12px;color:#a78bfa;text-decoration:none;margin-left:auto}
+.hdr a:hover{color:#c4b5fd}
+
+.mnav{background:#fff;border-bottom:2px solid #e2e8f0;padding:14px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.mnav-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;margin-right:4px}
+.mbtn{padding:10px 30px;border-radius:9px;border:2px solid #e2e8f0;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:#64748b;transition:all .15s;letter-spacing:.01em}
+.mbtn:hover{border-color:#7c3aed;color:#7c3aed;background:#faf5ff}
+.mbtn.on{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+
+.wrap{max-width:1440px;margin:22px auto;padding:0 22px}
+.card{background:#fff;border-radius:12px;padding:22px 26px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.ch{margin-bottom:16px}
+.ct{font-size:15px;font-weight:700;color:#0f172a}
+.cs{font-size:12px;color:#94a3b8;margin-top:3px}
+
+.sc-wrap{overflow-x:auto;margin-bottom:20px}
+table.sc{width:100%;border-collapse:collapse}
+table.sc th{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;padding:0 10px 10px;text-align:center;border-bottom:1px solid #f1f5f9;transition:color .2s}
+table.sc th.lc{text-align:left}
+table.sc th.active-col{color:#7c3aed}
+table.sc td{padding:5px 10px;border-bottom:1px solid #f8fafc;vertical-align:middle;transition:background .2s}
+table.sc td.active-col{background:rgba(124,58,237,.045)}
+table.sc tr.grp-hdr td{border-bottom:none;padding:10px 10px 4px}
+table.sc tr.grp-hdr:not(:first-child) td{padding-top:18px}
+table.sc tr:last-child td{border-bottom:none}
+table.sc td.lc{font-size:12.5px;font-weight:500;white-space:nowrap}
+table.sc td.tgt{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+.grp-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.grp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cv{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px}
+.cv-n{font-size:13px;font-weight:700}
+.cv-sp{font-size:11px;font-weight:600}
+.cv-sub{font-size:10px;color:#64748b}
+.bw{width:64px;height:3px;background:#f1f5f9;border-radius:2px;overflow:hidden;margin-top:2px}
+.bf{height:100%;border-radius:2px}
+.gn{color:#10b981}.yw{color:#f59e0b}.rd{color:#ef4444}
+.bgn{background:#10b981}.byw{background:#f59e0b}.brd{background:#ef4444}
+
+.cw{position:relative;height:420px}
+.cw-md{position:relative;height:480px}
+.leg{display:flex;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:6px;font-size:12px;color:#64748b}
+.ld{width:11px;height:11px;border-radius:3px}
+.ll{width:20px;height:2.5px;border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.notice{background:#faf5ff;border:1px solid #ddd6fe;border-radius:8px;padding:12px 16px;font-size:12px;color:#5b21b6;margin-bottom:18px;line-height:1.6}
+.chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;margin-left:6px}
+.chip-s{background:#dbeafe;color:#1d4ed8}
+.chip-b{background:#fce7f3;color:#9d174d}
+.chip-p{background:#dcfce7;color:#166534}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Vybe &mdash; Location-Level Ad Spend vs. Visit Performance</h1>
+  <span>January &ndash; April 2026</span>
+  <div style="margin-left:auto;display:flex;gap:18px">
+  <a href="vybe_dashboard.html" style="font-size:12px;color:#a78bfa;text-decoration:none">&larr; Monthly Dashboard</a>
+  <a href="vybe_cumulative.html" style="font-size:12px;color:#a78bfa;text-decoration:none">Jan&ndash;Apr Cumulative &rarr;</a>
+  </div>
+</div>
+
+<div class="mnav">
+  <span class="mnav-label">Month</span>
+  <button class="mbtn on"  onclick="setMonth('Jan',this)">January</button>
+  <button class="mbtn"     onclick="setMonth('Feb',this)">February</button>
+  <button class="mbtn"     onclick="setMonth('Mar',this)">March</button>
+  <button class="mbtn"     onclick="setMonth('Apr',this)">April</button>
+</div>
+
+<div class="wrap">
+
+  <div class="notice">
+    Spend is split into three types:
+    <span class="chip chip-s">Search</span> targeted campaigns per center &nbsp;&middot;&nbsp;
+    <span class="chip chip-b">Brand</span> brand campaigns (all centers) &nbsp;&middot;&nbsp;
+    <span class="chip chip-p">PMax</span> Performance Max (all centers).
+    The scorecard and visit-performance charts use <strong>Search only</strong>.
+    Brand and PMax each get their own chart below.
+  </div>
+
+  <!-- Card 1: Scorecard grouped by campaign -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Visit Performance &amp; Targeted Search Spend &mdash; by Campaign Group
+        <span class="chip chip-s" style="vertical-align:middle">Search</span>
+      </div>
+      <div class="cs">Grouped by which campaign they share &nbsp;&middot;&nbsp; <span style="color:#7c3aed;font-weight:600">search spend</span> per cell &nbsp;&middot;&nbsp; Highlighted column = selected month</div>
+    </div>
+    <div class="sc-wrap">
+      <table class="sc"><thead><tr>
+        <th class="lc" colspan="2">Location</th>
+        <th data-mi="0">January</th>
+        <th data-mi="1">February</th>
+        <th data-mi="2">March</th>
+        <th data-mi="3">April</th>
+      </tr></thead>
+      <tbody id="sc-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- Card 2: % of Goal vs Search Spend -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">% of Visit Goal vs. Targeted Search Spend
+        <span class="chip chip-s" style="vertical-align:middle">Search</span>
+      </div>
+      <div class="cs">Bars = % of visit goal &nbsp;&middot;&nbsp; Purple line = search campaign spend in each center's geo radius &nbsp;&middot;&nbsp; Locations with no search targeting show $0</div>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld bgn"></div> &ge;100% of goal</div>
+      <div class="li"><div class="ld byw"></div> 90&ndash;99%</div>
+      <div class="li"><div class="ld brd"></div> &lt;90%</div>
+      <div class="li"><div class="ll" style="background:#7c3aed"></div> Search Spend ($)</div>
+    </div>
+    <div class="cw"><canvas id="c1"></canvas></div>
+  </div>
+
+  <!-- Card 3: Cost per Visit -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Cost per Visit &mdash; Search Spend Only
+        <span class="chip chip-s" style="vertical-align:middle">Search</span>
+      </div>
+      <div class="cs">Search spend &divide; actual visits &nbsp;&middot;&nbsp; Locations with $0 search spend shown in grey at right</div>
+    </div>
+    <div class="cw-md"><canvas id="c2"></canvas></div>
+  </div>
+
+  <!-- Cards 4 & 5: Brand + PMax -->
+  <div class="grid2">
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Brand Spend by Location <span class="chip chip-b" style="vertical-align:middle">Brand</span></div>
+        <div class="cs">Brand campaign spend per geo radius for selected month &nbsp;&middot;&nbsp; Order fixed to January ranking</div>
+      </div>
+      <div class="cw-md"><canvas id="c3"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct">PMax Spend by Location <span class="chip chip-p" style="vertical-align:middle">PMax</span></div>
+        <div class="cs">Performance Max spend per geo radius for selected month &nbsp;&middot;&nbsp; Order fixed to January ranking</div>
+      </div>
+      <div class="cw-md"><canvas id="c4"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Card 6: Targeting reference -->
+  <div class="card" style="margin-bottom:32px">
+    <div class="ch">
+      <div class="ct">Ad Targeting Reference by Center</div>
+      <div class="cs">Radius and center-point for each location &nbsp;&middot;&nbsp; 4-month totals across all campaign types</div>
+    </div>
+    <div class="sc-wrap">
+      <table class="sc" style="min-width:680px">
+        <thead><tr>
+          <th class="lc" style="width:160px">Center</th>
+          <th class="lc">Targeting</th>
+          <th style="width:110px;text-align:right">Search ($)</th>
+          <th style="width:110px;text-align:right">Brand ($)</th>
+          <th style="width:110px;text-align:right">PMax ($)</th>
+          <th style="width:100px;text-align:right">4-Mo Visits</th>
+        </tr></thead>
+        <tbody id="tgt-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const LOCS=["NE Philly", "Port Richmond", "Center City", "Center City \u2013 East", "Spring Garden", "South Philly", "PCOM", "University City", "Roxborough", "West Philly", "Havertown", "Ridley", "Brookhaven", "Radnor", "Blue Bell", "Bensalem"];
+const DATA={"Jan": {"visits": [1611, 2216, 1027, 620, 1564, 1870, 775, 1584, 1097, 1541, 1103, 1456, 1580, 566, 1083, 1237], "goals": [1890, 2400, 1110, 720, 1680, 2010, 960, 1680, 1350, 1620, 1260, 1680, 1650, 660, 1350, 1380], "search": [3413.3, 2989.68, 1813.44, 4324.06, 882.03, 3400.13, 1182.44, 4010.53, 406.58, 0.0, 3822.78, 2584.74, 1391.99, 5041.19, 2228.58, 3307.85], "brand": [1591.6, 2113.33, 0.84, 1187.55, 559.25, 693.56, 802.84, 785.72, 653.15, 1360.4, 1099.13, 1346.26, 0.0, 330.72, 838.22, 807.29], "pmax": [802.47, 1031.94, 484.15, 135.02, 123.09, 346.88, 408.27, 341.98, 497.3, 492.69, 382.95, 856.08, 0.0, 281.52, 260.05, 341.85], "pct": [85.2, 92.3, 92.5, 86.1, 93.1, 93.0, 80.7, 94.3, 81.3, 95.1, 87.5, 86.7, 95.8, 85.8, 80.2, 89.6], "cpv": [2.12, 1.35, 1.77, 6.97, 0.56, 1.82, 1.53, 2.53, 0.37, 0, 3.47, 1.78, 0.88, 8.91, 2.06, 2.67]}, "Feb": {"visits": [1472, 2106, 843, 553, 1302, 1678, 734, 1421, 954, 1388, 1017, 1340, 1428, 488, 1081, 1060], "goals": [1764, 2240, 1008, 672, 1568, 1848, 924, 1624, 1232, 1512, 1176, 1568, 1540, 616, 1232, 1316], "search": [1645.97, 1461.74, 713.98, 2309.78, 220.85, 1173.46, 965.49, 4064.77, 297.48, 0.0, 2862.02, 1942.27, 1002.94, 6721.68, 2397.48, 3364.39], "brand": [2028.88, 2468.71, 9.82, 1674.33, 883.1, 1000.39, 1067.77, 1299.56, 796.84, 1769.56, 1420.77, 1800.72, 0.0, 386.51, 1110.2, 1222.92], "pmax": [1487.33, 2340.0, 891.02, 378.98, 211.06, 589.54, 635.54, 801.05, 800.31, 755.64, 429.19, 1209.87, 0.0, 413.87, 422.96, 551.65], "pct": [83.4, 94.0, 83.6, 82.3, 83.0, 90.8, 79.4, 87.5, 77.4, 91.8, 86.5, 85.5, 92.7, 79.2, 87.7, 80.5], "cpv": [1.12, 0.69, 0.85, 4.18, 0.17, 0.7, 1.32, 2.86, 0.31, 0, 2.81, 1.45, 0.7, 13.77, 2.22, 3.17]}, "Mar": {"visits": [1882, 2655, 950, 691, 1631, 1810, 960, 1627, 1219, 1879, 1133, 1537, 1669, 545, 1194, 1281], "goals": [1922, 2480, 1085, 713, 1674, 1984, 1023, 1705, 1271, 1643, 1271, 1674, 1674, 651, 1302, 1395], "search": [3292.99, 3090.06, 920.58, 2973.44, 327.31, 1408.96, 870.86, 3203.14, 213.22, 9.04, 3362.01, 2556.59, 1384.35, 5222.44, 2816.96, 1745.55], "brand": [2051.78, 2701.69, 25.49, 1720.14, 842.27, 983.86, 1099.67, 1198.31, 896.75, 2043.36, 1404.3, 1885.88, 0.0, 442.91, 1132.09, 1240.92], "pmax": [1102.83, 1659.92, 745.76, 223.26, 194.43, 428.59, 595.03, 572.86, 748.65, 558.64, 343.69, 939.32, 0.0, 323.19, 307.89, 500.66], "pct": [97.9, 107.1, 87.6, 96.9, 97.4, 91.2, 93.8, 95.4, 95.9, 114.4, 89.1, 91.8, 99.7, 83.7, 91.7, 91.8], "cpv": [1.75, 1.16, 0.97, 4.3, 0.2, 0.78, 0.91, 1.97, 0.17, 0.0, 2.97, 1.66, 0.83, 9.58, 2.36, 1.36]}, "Apr": {"visits": [1843, 2394, 966, 626, 1595, 1663, 888, 1560, 1042, 1677, 1014, 1295, 1510, 477, 952, 1042], "goals": [1770, 2340, 990, 630, 1530, 1860, 900, 1620, 1170, 1470, 1050, 1530, 1560, 600, 1170, 1290], "search": [3360.44, 3380.99, 1415.52, 3719.34, 593.17, 2160.87, 995.52, 5406.12, 424.26, 191.14, 3346.09, 2499.49, 1159.07, 753.43, 2976.62, 2337.29], "brand": [1795.13, 2391.67, 4.21, 1510.31, 736.9, 999.27, 803.33, 1128.02, 833.87, 1833.43, 1068.66, 1431.18, 0.0, 318.55, 792.99, 884.82], "pmax": [502.67, 894.53, 288.94, 104.32, 113.75, 207.51, 224.94, 298.26, 301.76, 250.07, 164.43, 467.15, 0.0, 158.47, 186.15, 154.37], "pct": [104.1, 102.3, 97.6, 99.4, 104.2, 89.4, 98.7, 96.3, 89.1, 114.1, 96.6, 84.6, 96.8, 79.5, 81.4, 80.8], "cpv": [1.82, 1.41, 1.47, 5.94, 0.37, 1.3, 1.12, 3.47, 0.41, 0.11, 3.3, 1.93, 0.77, 1.58, 3.13, 2.24]}};
+const SC=[{"loc": "NE Philly", "cells": [{"v": 1611, "g": 1890, "ss": 3413, "bs": 1592, "ps": 802, "pct": 85.2, "cpv": 2.12}, {"v": 1472, "g": 1764, "ss": 1646, "bs": 2029, "ps": 1487, "pct": 83.4, "cpv": 1.12}, {"v": 1882, "g": 1922, "ss": 3293, "bs": 2052, "ps": 1103, "pct": 97.9, "cpv": 1.75}, {"v": 1843, "g": 1770, "ss": 3360, "bs": 1795, "ps": 503, "pct": 104.1, "cpv": 1.82}], "target": "3.0 mi \u00b7 (40.049820, \u221275.058879) [Aramingo]"}, {"loc": "Port Richmond", "cells": [{"v": 2216, "g": 2400, "ss": 2990, "bs": 2113, "ps": 1032, "pct": 92.3, "cpv": 1.35}, {"v": 2106, "g": 2240, "ss": 1462, "bs": 2469, "ps": 2340, "pct": 94.0, "cpv": 0.69}, {"v": 2655, "g": 2480, "ss": 3090, "bs": 2702, "ps": 1660, "pct": 107.1, "cpv": 1.16}, {"v": 2394, "g": 2340, "ss": 3381, "bs": 2392, "ps": 895, "pct": 102.3, "cpv": 1.41}], "target": "2.0 mi \u00b7 3356 Aramingo Ave, Philadelphia [Bustleton]"}, {"loc": "Center City", "cells": [{"v": 1027, "g": 1110, "ss": 1813, "bs": 1, "ps": 484, "pct": 92.5, "cpv": 1.77}, {"v": 843, "g": 1008, "ss": 714, "bs": 10, "ps": 891, "pct": 83.6, "cpv": 0.85}, {"v": 950, "g": 1085, "ss": 921, "bs": 25, "ps": 746, "pct": 87.6, "cpv": 0.97}, {"v": 966, "g": 990, "ss": 1416, "bs": 4, "ps": 289, "pct": 97.6, "cpv": 1.47}], "target": "2.0 mi \u00b7 1420 Chestnut St, Philadelphia"}, {"loc": "Center City \u2013 East", "cells": [{"v": 620, "g": 720, "ss": 4324, "bs": 1188, "ps": 135, "pct": 86.1, "cpv": 6.97}, {"v": 553, "g": 672, "ss": 2310, "bs": 1674, "ps": 379, "pct": 82.3, "cpv": 4.18}, {"v": 691, "g": 713, "ss": 2973, "bs": 1720, "ps": 223, "pct": 96.9, "cpv": 4.3}, {"v": 626, "g": 630, "ss": 3719, "bs": 1510, "ps": 104, "pct": 99.4, "cpv": 5.94}], "target": "1.0 mi \u00b7 618 Market St, Philadelphia"}, {"loc": "Spring Garden", "cells": [{"v": 1564, "g": 1680, "ss": 882, "bs": 559, "ps": 123, "pct": 93.1, "cpv": 0.56}, {"v": 1302, "g": 1568, "ss": 221, "bs": 883, "ps": 211, "pct": 83.0, "cpv": 0.17}, {"v": 1631, "g": 1674, "ss": 327, "bs": 842, "ps": 194, "pct": 97.4, "cpv": 0.2}, {"v": 1595, "g": 1530, "ss": 593, "bs": 737, "ps": 114, "pct": 104.2, "cpv": 0.37}], "target": "2.0 mi \u00b7 1500 Spring Garden St, Philadelphia"}, {"loc": "South Philly", "cells": [{"v": 1870, "g": 2010, "ss": 3400, "bs": 694, "ps": 347, "pct": 93.0, "cpv": 1.82}, {"v": 1678, "g": 1848, "ss": 1173, "bs": 1000, "ps": 590, "pct": 90.8, "cpv": 0.7}, {"v": 1810, "g": 1984, "ss": 1409, "bs": 984, "ps": 429, "pct": 91.2, "cpv": 0.78}, {"v": 1663, "g": 1860, "ss": 2161, "bs": 999, "ps": 208, "pct": 89.4, "cpv": 1.3}], "target": "2.0 mi \u00b7 1217 S Broad St, Philadelphia"}, {"loc": "PCOM", "cells": [{"v": 775, "g": 960, "ss": 1182, "bs": 803, "ps": 408, "pct": 80.7, "cpv": 1.53}, {"v": 734, "g": 924, "ss": 965, "bs": 1068, "ps": 636, "pct": 79.4, "cpv": 1.32}, {"v": 960, "g": 1023, "ss": 871, "bs": 1100, "ps": 595, "pct": 93.8, "cpv": 0.91}, {"v": 888, "g": 900, "ss": 996, "bs": 803, "ps": 225, "pct": 98.7, "cpv": 1.12}], "target": "2.0 mi \u00b7 (40.004489, \u221275.217549)"}, {"loc": "University City", "cells": [{"v": 1584, "g": 1680, "ss": 4011, "bs": 786, "ps": 342, "pct": 94.3, "cpv": 2.53}, {"v": 1421, "g": 1624, "ss": 4065, "bs": 1300, "ps": 801, "pct": 87.5, "cpv": 2.86}, {"v": 1627, "g": 1705, "ss": 3203, "bs": 1198, "ps": 573, "pct": 95.4, "cpv": 1.97}, {"v": 1560, "g": 1620, "ss": 5406, "bs": 1128, "ps": 298, "pct": 96.3, "cpv": 3.47}], "target": "1.0 mi \u00b7 3550 Market St, Philadelphia"}, {"loc": "Roxborough", "cells": [{"v": 1097, "g": 1350, "ss": 407, "bs": 653, "ps": 497, "pct": 81.3, "cpv": 0.37}, {"v": 954, "g": 1232, "ss": 297, "bs": 797, "ps": 800, "pct": 77.4, "cpv": 0.31}, {"v": 1219, "g": 1271, "ss": 213, "bs": 897, "ps": 749, "pct": 95.9, "cpv": 0.17}, {"v": 1042, "g": 1170, "ss": 424, "bs": 834, "ps": 302, "pct": 89.1, "cpv": 0.41}], "target": "2.0 mi \u00b7 6060 Ridge Ave, Philadelphia"}, {"loc": "West Philly", "cells": [{"v": 1541, "g": 1620, "ss": 0, "bs": 1360, "ps": 493, "pct": 95.1, "cpv": 0}, {"v": 1388, "g": 1512, "ss": 0, "bs": 1770, "ps": 756, "pct": 91.8, "cpv": 0}, {"v": 1879, "g": 1643, "ss": 9, "bs": 2043, "ps": 559, "pct": 114.4, "cpv": 0.0}, {"v": 1677, "g": 1470, "ss": 191, "bs": 1833, "ps": 250, "pct": 114.1, "cpv": 0.11}], "target": "1.5 mi \u00b7 5828 Market St, Philadelphia"}, {"loc": "Havertown", "cells": [{"v": 1103, "g": 1260, "ss": 3823, "bs": 1099, "ps": 383, "pct": 87.5, "cpv": 3.47}, {"v": 1017, "g": 1176, "ss": 2862, "bs": 1421, "ps": 429, "pct": 86.5, "cpv": 2.81}, {"v": 1133, "g": 1271, "ss": 3362, "bs": 1404, "ps": 344, "pct": 89.1, "cpv": 2.97}, {"v": 1014, "g": 1050, "ss": 3346, "bs": 1069, "ps": 164, "pct": 96.6, "cpv": 3.3}], "target": "4.0 mi \u00b7 (39.974066, \u221275.320742)"}, {"loc": "Ridley", "cells": [{"v": 1456, "g": 1680, "ss": 2585, "bs": 1346, "ps": 856, "pct": 86.7, "cpv": 1.78}, {"v": 1340, "g": 1568, "ss": 1942, "bs": 1801, "ps": 1210, "pct": 85.5, "cpv": 1.45}, {"v": 1537, "g": 1674, "ss": 2557, "bs": 1886, "ps": 939, "pct": 91.8, "cpv": 1.66}, {"v": 1295, "g": 1530, "ss": 2499, "bs": 1431, "ps": 467, "pct": 84.6, "cpv": 1.93}], "target": "3.0 mi \u00b7 213 Morton Ave, Folsom"}, {"loc": "Brookhaven", "cells": [{"v": 1580, "g": 1650, "ss": 1392, "bs": 0, "ps": 0, "pct": 95.8, "cpv": 0.88}, {"v": 1428, "g": 1540, "ss": 1003, "bs": 0, "ps": 0, "pct": 92.7, "cpv": 0.7}, {"v": 1669, "g": 1674, "ss": 1384, "bs": 0, "ps": 0, "pct": 99.7, "cpv": 0.83}, {"v": 1510, "g": 1560, "ss": 1159, "bs": 0, "ps": 0, "pct": 96.8, "cpv": 0.77}], "target": "5.0 mi \u00b7 4808 Edgmont Ave, Brookhaven"}, {"loc": "Radnor", "cells": [{"v": 566, "g": 660, "ss": 5041, "bs": 331, "ps": 282, "pct": 85.8, "cpv": 8.91}, {"v": 488, "g": 616, "ss": 6722, "bs": 387, "ps": 414, "pct": 79.2, "cpv": 13.77}, {"v": 545, "g": 651, "ss": 5222, "bs": 443, "ps": 323, "pct": 83.7, "cpv": 9.58}, {"v": 477, "g": 600, "ss": 753, "bs": 319, "ps": 158, "pct": 79.5, "cpv": 1.58}], "target": "4.0 mi \u00b7 599 Lancaster Ave, St Davids"}, {"loc": "Blue Bell", "cells": [{"v": 1083, "g": 1350, "ss": 2229, "bs": 838, "ps": 260, "pct": 80.2, "cpv": 2.06}, {"v": 1081, "g": 1232, "ss": 2397, "bs": 1110, "ps": 423, "pct": 87.7, "cpv": 2.22}, {"v": 1194, "g": 1302, "ss": 2817, "bs": 1132, "ps": 308, "pct": 91.7, "cpv": 2.36}, {"v": 952, "g": 1170, "ss": 2977, "bs": 793, "ps": 186, "pct": 81.4, "cpv": 3.13}], "target": "6.0 mi \u00b7 (40.165370, \u221275.289375)"}, {"loc": "Bensalem", "cells": [{"v": 1237, "g": 1380, "ss": 3308, "bs": 807, "ps": 342, "pct": 89.6, "cpv": 2.67}, {"v": 1060, "g": 1316, "ss": 3364, "bs": 1223, "ps": 552, "pct": 80.5, "cpv": 3.17}, {"v": 1281, "g": 1395, "ss": 1746, "bs": 1241, "ps": 501, "pct": 91.8, "cpv": 1.36}, {"v": 1042, "g": 1290, "ss": 2337, "bs": 885, "ps": 154, "pct": 80.8, "cpv": 2.24}], "target": "5.0 mi \u00b7 (40.125855, \u221274.964007)"}];
+const GROUPS=[{"name": "Northeast Philly", "locs": ["NE Philly", "Port Richmond"], "color": "#f97316"}, {"name": "Center City", "locs": ["Center City", "Center City \u2013 East", "Spring Garden", "South Philly"], "color": "#3b82f6"}, {"name": "West Philly Group", "locs": ["PCOM", "University City", "Roxborough", "West Philly"], "color": "#7c3aed"}, {"name": "Delaware County", "locs": ["Havertown", "Ridley", "Brookhaven", "Radnor"], "color": "#14b8a6"}, {"name": "Montgomery", "locs": ["Blue Bell"], "color": "#f59e0b"}, {"name": "Bucks", "locs": ["Bensalem"], "color": "#ec4899"}];
+let CUR = 'Jan';
+
+// ── Scorecard — grouped by campaign ──────────────────────────────────────
+const scBody = document.getElementById('sc-body');
+GROUPS.forEach(group => {
+  // Group header row
+  const hdr = document.createElement('tr');
+  hdr.className = 'grp-hdr';
+  hdr.innerHTML = '<td colspan="6" style="background:'+group.color+'12;border-left:4px solid '+group.color+'">'
+    + '<div class="grp-label"><span class="grp-dot" style="background:'+group.color+'"></span>'
+    + group.name + ' Campaign</div></td>';
+  scBody.appendChild(hdr);
+
+  // Location rows within the group
+  group.locs.forEach(loc => {
+    const row = SC.find(r => r.loc === loc);
+    const tr  = document.createElement('tr');
+    let h = '<td class="lc" style="border-left:4px solid '+group.color+'40;padding-left:14px">'+loc+'</td>';
+    h    += '<td class="tgt">'+(row.target||'—')+'</td>';
+    row.cells.forEach((c,mi) => {
+      const vc = c.pct>=100?'gn':c.pct>=90?'yw':'rd';
+      const bc = c.pct>=100?'bgn':c.pct>=90?'byw':'brd';
+      const w  = Math.min(c.pct,100).toFixed(1);
+      const sp = c.ss>0 ? '<span style="color:#7c3aed">$'+c.ss.toLocaleString()+'</span>'
+                        : '<span style="color:#cbd5e1">$0</span>';
+      const cpv = c.cpv>0 ? '$'+c.cpv.toFixed(2)+'/visit' : '';
+      h += '<td data-mi="'+mi+'"><div class="cv">'
+         + '<div class="cv-n '+vc+'">'+c.v.toLocaleString()
+         + '<span style="font-size:10px;font-weight:400;color:#94a3b8"> / '+c.g.toLocaleString()+'</span></div>'
+         + '<div class="cv-sp">'+sp+'</div>'
+         + (cpv?'<div class="cv-sub">'+cpv+'</div>':'')
+         + '<div class="bw"><div class="bf '+bc+'" style="width:'+w+'%"></div></div>'
+         + '</div></td>';
+    });
+    tr.innerHTML = h;
+    scBody.appendChild(tr);
+  });
+});
+
+// ── Targeting reference table ─────────────────────────────────────────────
+const tgtBody = document.getElementById('tgt-body');
+LOCS.forEach(loc => {
+  const row = SC.find(r => r.loc === loc);
+  const ts = row.cells.reduce((a,c)=>a+c.ss,0);
+  const tb = row.cells.reduce((a,c)=>a+c.bs,0);
+  const tp = row.cells.reduce((a,c)=>a+c.ps,0);
+  const tv = row.cells.reduce((a,c)=>a+c.v,0);
+  const fmt = n => n>0 ? '$'+Math.round(n).toLocaleString() : '—';
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td class="lc">'+loc+'</td>'
+    +'<td class="tgt" style="color:#374151">'+row.target+'</td>'
+    +'<td style="text-align:right;font-size:12px;color:#1d4ed8;font-weight:600">'+fmt(ts)+'</td>'
+    +'<td style="text-align:right;font-size:12px;color:#9d174d;font-weight:600">'+fmt(tb)+'</td>'
+    +'<td style="text-align:right;font-size:12px;color:#166534;font-weight:600">'+fmt(tp)+'</td>'
+    +'<td style="text-align:right;font-size:12px">'+tv.toLocaleString()+'</td>';
+  tgtBody.appendChild(tr);
+});
+
+// ── Column highlight ──────────────────────────────────────────────────────
+function highlightCols(m) {
+  const mi = ['Jan','Feb','Mar','Apr'].indexOf(m);
+  document.querySelectorAll('table.sc th,table.sc td').forEach(el => {
+    el.classList.remove('active-col');
+    if (parseInt(el.dataset.mi)===mi) el.classList.add('active-col');
+  });
+}
+highlightCols('Jan');
+
+// ── Shared helpers & plugins (defined first so all charts can use them) ──
+function pctColors(p){ return p.map(v=>v>=100?'#10b981':v>=90?'#f59e0b':'#ef4444'); }
+
+const refLine = {
+  id:'refLine',
+  afterDraw(chart){
+    const sc=chart.scales.y; if(!sc) return;
+    const y=sc.getPixelForValue(100),c=chart.ctx;
+    c.save();c.beginPath();
+    c.moveTo(chart.chartArea.left,y);c.lineTo(chart.chartArea.right,y);
+    c.strokeStyle='rgba(15,23,42,0.2)';c.lineWidth=1.5;c.setLineDash([5,4]);c.stroke();
+    c.font='bold 10px sans-serif';c.fillStyle='rgba(15,23,42,0.35)';
+    c.fillText('100%',chart.chartArea.right+4,y+4);c.restore();
+  }
+};
+
+// Group separator lines — drawn between campaign groups on all 4 charts.
+// Groups (April order): NE(0-1) | CC(2-5) | WPG(6-9) | Delaware(10-13) | Montgomery(14) | Bucks(15)
+const SEP_POS = [1.5, 5.5, 9.5, 13.5, 14.5];
+const groupSep = {
+  id: 'groupSep',
+  afterDraw(chart) {
+    const {ctx, chartArea, scales} = chart;
+    const isHoriz = chart.config.options.indexAxis === 'y';
+    const scale   = isHoriz ? scales.y : scales.x;
+    if (!scale) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(100,116,139,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    SEP_POS.forEach(pos => {
+      const px = scale.getPixelForValue(pos);
+      ctx.beginPath();
+      if (isHoriz) {
+        ctx.moveTo(chartArea.left - 4, px);
+        ctx.lineTo(chartArea.right, px);
+      } else {
+        ctx.moveTo(px, chartArea.top);
+        ctx.lineTo(px, chartArea.bottom + 4);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+};
+
+// ── Chart 1: % of goal + search spend ────────────────────────────────────
+const chart1 = new Chart(document.getElementById('c1').getContext('2d'), {
+  data:{labels:LOCS, datasets:[
+    {type:'bar',   label:'% of Goal',     data:DATA.Jan.pct,
+     backgroundColor:pctColors(DATA.Jan.pct), borderRadius:4, borderSkipped:false, yAxisID:'y',  order:2},
+    {type:'line',  label:'Search Spend ($)', data:DATA.Jan.search,
+     borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,0.1)',
+     pointBackgroundColor:'#7c3aed', pointBorderColor:'#fff', pointBorderWidth:2.5,
+     pointRadius:7, pointHoverRadius:10, borderWidth:4, tension:.4, fill:true, yAxisID:'y1', order:1}
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false}, tooltip:{callbacks:{
+      label:ctx=>ctx.dataset.label==='% of Goal'
+        ?' % of Goal: '+ctx.raw+'%'
+        :' Search Spend: $'+ctx.raw.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+    }}},
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b',maxRotation:35,minRotation:35}},
+      y:{grid:{color:'#f1f5f9'}, min:0, max:135,
+         ticks:{font:{size:11},color:'#64748b',callback:v=>v+'%'},
+         title:{display:true,text:'% of Visit Goal',color:'#94a3b8',font:{size:11}}},
+      y1:{position:'right', grid:{drawOnChartArea:false}, min:0,
+          ticks:{font:{size:11},color:'#7c3aed',callback:v=>'$'+v.toLocaleString()},
+          title:{display:true,text:'Search Spend ($)',color:'#7c3aed',font:{size:11}}}
+    }
+  },
+  plugins:[refLine, groupSep]
+});
+
+// ── Chart 2: Cost per Visit — group order, labels fixed ──────────────────
+function cpvDataFor(m) {
+  return LOCS.map((loc,i) => ({loc, cpv:DATA[m].cpv[i], spend:DATA[m].search[i], visits:DATA[m].visits[i]}));
+}
+function cpvColors(rows) {
+  const vals = rows.filter(r=>r.spend>0).map(r=>r.cpv);
+  const mx   = vals.length ? Math.max(...vals) : 1;
+  return rows.map(r => {
+    if (r.spend===0) return '#e2e8f0';
+    const rt = r.cpv/mx;
+    return rt<=.4?'#10b981':rt<=.7?'#3b82f6':'#f59e0b';
+  });
+}
+
+let cpvRows = cpvDataFor('Jan');
+const chart2 = new Chart(document.getElementById('c2').getContext('2d'), {
+  type:'bar',
+  data:{labels:LOCS, datasets:[{
+    label:'$/Visit (Search)', data:cpvRows.map(r=>r.cpv),
+    backgroundColor:cpvColors(cpvRows), borderRadius:4, borderSkipped:false
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{
+      label:ctx=>{
+        const r=cpvRows[ctx.dataIndex];
+        if (r.spend===0) return ' No search spend in this geo';
+        return [' $/visit: $'+ctx.raw.toFixed(2),
+                ' Search spend: $'+r.spend.toLocaleString('en-US',{maximumFractionDigits:0}),
+                ' Visits: '+r.visits.toLocaleString()];
+      }
+    }}},
+    scales:{
+      x:{grid:{color:'#f1f5f9'}, ticks:{font:{size:10},color:'#64748b',callback:v=>v>0?'$'+v.toFixed(2):'$0'},
+         title:{display:true,text:'Cost per Visit (search spend only)',color:'#94a3b8',font:{size:11}}},
+      y:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b'}}
+    }
+  },
+  plugins:[groupSep]
+});
+
+// ── Charts 3 & 4: Brand / PMax — group order, labels fixed ───────────────
+function makeGroupedHBar(canvasId, field, color, label) {
+  function dataFor(m) { return LOCS.map((_,i) => DATA[m][field][i]); }
+  function colorsFor(vals) { return vals.map(v => v>0 ? color : '#e2e8f0'); }
+
+  const vals0 = dataFor('Jan');
+  const chart = new Chart(document.getElementById(canvasId).getContext('2d'), {
+    type:'bar',
+    data:{labels:LOCS, datasets:[{
+      label, data:vals0, backgroundColor:colorsFor(vals0),
+      borderRadius:4, borderSkipped:false
+    }]},
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{
+        label:ctx=>' '+label+': $'+ctx.raw.toLocaleString('en-US',{maximumFractionDigits:0})
+      }}},
+      scales:{
+        x:{grid:{color:'#f1f5f9'}, ticks:{font:{size:10},color:'#64748b',callback:v=>'$'+v.toLocaleString()},
+           title:{display:true,text:label+' — selected month',color:'#94a3b8',font:{size:11}}},
+        y:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b'}}
+      }
+    },
+    plugins:[groupSep]
+  });
+
+  return m => {
+    const vals = dataFor(m);
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].backgroundColor = colorsFor(vals);
+    chart.update();
+  };
+}
+
+const updateBrand = makeGroupedHBar('c3','brand','#db2777','Brand Spend');
+const updatePMax  = makeGroupedHBar('c4','pmax', '#16a34a','PMax Spend');
+
+// ── Month switcher ────────────────────────────────────────────────────────
+function setMonth(m, btn) {
+  CUR = m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  highlightCols(m);
+
+  const d = DATA[m];
+
+  chart1.data.datasets[0].data = d.pct;
+  chart1.data.datasets[0].backgroundColor = pctColors(d.pct);
+  chart1.data.datasets[1].data = d.search;
+  chart1.update();
+
+  cpvRows = cpvDataFor(m);
+  chart2.data.datasets[0].data = cpvRows.map(r=>r.cpv);
+  chart2.data.datasets[0].backgroundColor = cpvColors(cpvRows);
+  chart2.options.plugins.tooltip.callbacks.label = ctx => {
+    const r = cpvRows[ctx.dataIndex];
+    if (r.spend===0) return ' No search spend in this geo';
+    return [' $/visit: $'+ctx.raw.toFixed(2),
+            ' Search spend: $'+r.spend.toLocaleString('en-US',{maximumFractionDigits:0}),
+            ' Visits: '+r.visits.toLocaleString()];
+  };
+  chart2.update();
+
+  updateBrand(m);
+  updatePMax(m);
+}
+</script>
+</body>
+</html>

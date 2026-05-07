@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vybe Location Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#0f172a}
+.hdr{background:#0f172a;padding:16px 32px;display:flex;align-items:baseline;gap:14px}
+.hdr h1{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.hdr span{font-size:12px;color:#64748b}
+
+/* ── Month nav ── */
+.mnav{background:#fff;border-bottom:2px solid #e2e8f0;padding:14px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.mnav-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;margin-right:4px}
+.mbtn{padding:10px 30px;border-radius:9px;border:2px solid #e2e8f0;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:#64748b;transition:all .15s;letter-spacing:.01em}
+.mbtn:hover{border-color:#7c3aed;color:#7c3aed;background:#faf5ff}
+.mbtn.on{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+
+/* ── Cards ── */
+.wrap{max-width:1440px;margin:22px auto;padding:0 22px}
+.card{background:#fff;border-radius:12px;padding:22px 26px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.ch{margin-bottom:16px}
+.ct{font-size:15px;font-weight:700;color:#0f172a}
+.cs{font-size:12px;color:#94a3b8;margin-top:3px}
+
+/* ── Scorecard table ── */
+.sc-wrap{overflow-x:auto;margin-bottom:20px}
+table.sc{width:100%;border-collapse:collapse}
+table.sc th{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;padding:0 10px 10px;text-align:center;border-bottom:1px solid #f1f5f9;transition:color .2s}
+table.sc th.lc{text-align:left}
+table.sc th.active-col{color:#7c3aed}
+table.sc td{padding:6px 10px;border-bottom:1px solid #f8fafc;vertical-align:middle;transition:background .2s}
+table.sc td.active-col{background:rgba(124,58,237,.045)}
+table.sc tr:last-child td{border-bottom:none}
+table.sc td.lc{font-size:12.5px;font-weight:500;white-space:nowrap}
+.cv{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:82px}
+.cv-n{font-size:13.5px;font-weight:700}
+.cv-g{font-size:10.5px;color:#94a3b8}
+.bw{width:64px;height:3px;background:#f1f5f9;border-radius:2px;overflow:hidden}
+.bf{height:100%;border-radius:2px}
+.gn{color:#10b981}.yw{color:#f59e0b}.rd{color:#ef4444}
+.bgn{background:#10b981}.byw{background:#f59e0b}.brd{background:#ef4444}
+
+/* ── Charts ── */
+.cw{position:relative;height:400px}
+.cw-tall{position:relative;height:460px}
+.leg{display:flex;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:6px;font-size:12px;color:#64748b}
+.ld{width:11px;height:11px;border-radius:3px}
+.ll{width:20px;height:2.5px;border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.leg-tag{display:inline-block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:2px 8px;font-size:11.5px;color:#374151;margin:2px 3px 2px 0;font-weight:500}
+.grp-hdr td{padding:4px 10px 3px}
+.grp-label{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#475569}
+.grp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="hdr" style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+  <h1 style="color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px">Vybe Location Performance Dashboard</h1>
+  <span style="font-size:12px;color:#64748b">January &ndash; April 2026</span>
+  <div style="margin-left:auto;display:flex;gap:18px">
+  <a href="vybe_cumulative.html" style="font-size:12px;color:#a78bfa;text-decoration:none">Jan&ndash;Apr Cumulative &rarr;</a>
+  <a href="vybe_location_spend.html" style="font-size:12px;color:#a78bfa;text-decoration:none">Location-Level Spend &rarr;</a>
+  </div>
+</div>
+
+<div class="mnav">
+  <span class="mnav-label">Month</span>
+  <button class="mbtn on"  onclick="setMonth('Jan',this)">January</button>
+  <button class="mbtn"     onclick="setMonth('Feb',this)">February</button>
+  <button class="mbtn"     onclick="setMonth('Mar',this)">March</button>
+  <button class="mbtn"     onclick="setMonth('Apr',this)">April</button>
+</div>
+
+<div class="wrap">
+
+  <!-- Card 1: Visits vs Goal -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Monthly Visits vs. Goal &mdash; All Locations</div>
+      <div class="cs">
+        <span class="gn">&#9632;</span> &ge;100%&nbsp;&nbsp;
+        <span class="yw">&#9632;</span> 90&ndash;99%&nbsp;&nbsp;
+        <span class="rd">&#9632;</span> &lt;90% of goal &nbsp;&middot;&nbsp;
+        Scorecard highlights selected month
+      </div>
+    </div>
+    <div class="sc-wrap">
+      <table class="sc"><thead><tr>
+        <th class="lc">Location</th>
+        <th data-mi="0">January</th>
+        <th data-mi="1">February</th>
+        <th data-mi="2">March</th>
+        <th data-mi="3">April</th>
+      </tr></thead>
+      <tbody id="sc-body"></tbody></table>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld bgn"></div> Actual visits &ge; goal</div>
+      <div class="li"><div class="ld brd"></div> Actual visits &lt; goal</div>
+      <div class="li"><div class="ld" style="background:#e2e8f0;border:1px solid #94a3b8"></div> Visit goal</div>
+    </div>
+    <div class="cw"><canvas id="c1"></canvas></div>
+  </div>
+
+  <!-- Card 2: Performance vs Spend -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Location Performance vs. Allocated Spend</div>
+      <div class="cs">Bars = % of visit goal &nbsp;&middot;&nbsp; Purple line = allocated ad spend per location</div>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld bgn"></div> &ge;100%</div>
+      <div class="li"><div class="ld byw"></div> 90&ndash;99%</div>
+      <div class="li"><div class="ld brd"></div> &lt;90%</div>
+      <div class="li"><div class="ll" style="background:#7c3aed"></div> Allocated Spend ($)</div>
+    </div>
+    <div class="cw"><canvas id="c2"></canvas></div>
+  </div>
+
+  <!-- Card 3: Campaign Performance vs Spend -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Campaign Performance vs. Spend</div>
+      <div class="cs">Combined visit goals &amp; actuals by campaign &nbsp;&middot;&nbsp; Bars = % of goal &nbsp;&middot;&nbsp; Purple line = campaign spend &nbsp;&middot;&nbsp; Radnor consolidated into Delaware from April &nbsp;&middot;&nbsp; Brookhaven always part of Delaware</div>
+    </div>
+    <div class="sc-wrap">
+      <table class="sc" id="camp-table"><thead><tr>
+        <th class="lc">Campaign</th>
+        <th data-mi="0">January</th>
+        <th data-mi="1">February</th>
+        <th data-mi="2">March</th>
+        <th data-mi="3">April</th>
+      </tr></thead>
+      <tbody id="camp-sc-body"></tbody></table>
+      <div style="font-size:11px;color:#94a3b8;margin-top:8px;padding-left:2px">
+        Each cell: <strong>visits / goal</strong> &nbsp;&middot;&nbsp; <span style="color:#7c3aed;font-weight:600">campaign spend</span>
+      </div>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld bgn"></div> &ge;100% of combined goal</div>
+      <div class="li"><div class="ld byw"></div> 90&ndash;99%</div>
+      <div class="li"><div class="ld brd"></div> &lt;90%</div>
+      <div class="li"><div class="ll" style="background:#7c3aed"></div> Campaign Spend ($)</div>
+    </div>
+    <div class="cw"><canvas id="c3"></canvas></div>
+  </div>
+
+  <!-- Card 4: Spend & Visit Efficiency -->
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Spend &amp; Visit Efficiency by Location</div>
+      <div class="cs">Left: visits per $1,000 allocated spend for selected month &nbsp;&middot;&nbsp; Right: spend&ndash;visit correlation across all 4 months (Pearson r)</div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Visits per $1,000 Spent</div>
+        <div class="cw-tall"><canvas id="c4a"></canvas></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Spend&ndash;Visit Correlation (4-month Pearson r)</div>
+        <div class="cw-tall"><canvas id="c4b"></canvas></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:8px">
+          <span style="color:#10b981;font-weight:600">r &ge; 0.7</span> strong &nbsp;&middot;&nbsp;
+          <span style="color:#f59e0b;font-weight:600">0.3&ndash;0.7</span> moderate &nbsp;&middot;&nbsp;
+          <span style="color:#94a3b8;font-weight:600">&lt; 0.3</span> weak
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign-Location Legend -->
+  <div class="card" style="margin-bottom:32px">
+    <div class="ch">
+      <div class="ct">Campaign &rarr; Location Reference</div>
+      <div class="cs">Which centers are combined under each campaign grouping &nbsp;&middot;&nbsp; <span style="color:#f59e0b;font-weight:600">&#9432;</span> Some groupings change by month &mdash; see notes</div>
+    </div>
+    <div class="sc-wrap">
+      <table class="sc" style="min-width:600px">
+        <thead><tr>
+          <th class="lc" style="width:200px">Campaign Group</th>
+          <th class="lc">Locations Included</th>
+          <th class="lc" style="width:220px;color:#f59e0b">Month Notes</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Northeast Philly</span></td>
+            <td class="lc"><span class="leg-tag">NE Philly</span> <span class="leg-tag">Port Richmond</span></td>
+            <td class="lc" style="color:#94a3b8;font-size:11.5px">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Center City</span></td>
+            <td class="lc"><span class="leg-tag">Center City</span> <span class="leg-tag">Center City &ndash; East</span> <span class="leg-tag">Spring Garden</span> <span class="leg-tag">South Philly</span></td>
+            <td class="lc" style="color:#94a3b8;font-size:11.5px">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">West Philly Group</span></td>
+            <td class="lc"><span class="leg-tag">PCOM</span> <span class="leg-tag">University City</span> <span class="leg-tag">Roxborough</span> <span class="leg-tag">West Philly</span></td>
+            <td class="lc" style="color:#94a3b8;font-size:11.5px">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Delaware County</span></td>
+            <td class="lc"><span class="leg-tag">Havertown</span> <span class="leg-tag">Ridley</span> <span class="leg-tag">Brookhaven</span> <span class="leg-tag" style="border-color:#f59e0b;color:#b45309">Radnor <span style="font-size:10px;font-style:italic">(Apr only)</span></span></td>
+            <td class="lc" style="color:#b45309;font-size:11.5px">Brookhaven is always Delaware (standalone Feb was a one-time exception). Radnor rolled in from April.</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Radnor</span></td>
+            <td class="lc"><span class="leg-tag">Radnor</span></td>
+            <td class="lc" style="color:#b45309;font-size:11.5px">Shown standalone Jan&ndash;Mar; consolidated into Delaware from April onward.</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Montgomery</span></td>
+            <td class="lc"><span class="leg-tag">Blue Bell</span></td>
+            <td class="lc" style="color:#94a3b8;font-size:11.5px">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="lc"><span style="font-weight:700;color:#0f172a">Bucks</span></td>
+            <td class="lc"><span class="leg-tag">Bensalem</span></td>
+            <td class="lc" style="color:#94a3b8;font-size:11.5px">&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Brand and PMax campaigns allocate spend across all 16 locations equally but are excluded from Campaign Performance (Card 3).</div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const LOCS=["NE Philly", "Port Richmond", "Center City", "Center City \u2013 East", "Spring Garden", "South Philly", "PCOM", "University City", "Roxborough", "West Philly", "Havertown", "Ridley", "Brookhaven", "Radnor", "Blue Bell", "Bensalem"];
+const DATA={"Jan": {"visits": [1611, 2216, 1027, 620, 1564, 1870, 775, 1584, 1097, 1541, 1103, 1456, 1580, 566, 1083, 1237], "goals": [1890, 2400, 1110, 720, 1680, 2010, 960, 1680, 1350, 1620, 1260, 1680, 1650, 660, 1350, 1380], "spend": [4511.25, 4511.25, 3914.67, 1309.76, 3914.67, 3914.67, 2709.65, 2709.65, 2709.65, 2709.65, 5209.52, 5209.52, 1309.76, 6350.95, 3538.34, 4617.61], "pct": [85.2, 92.3, 92.5, 86.1, 93.1, 93.0, 80.7, 94.3, 81.3, 95.1, 87.5, 86.7, 95.8, 85.8, 80.2, 89.6]}, "Feb": {"visits": [1472, 2106, 843, 553, 1302, 1678, 734, 1421, 954, 1388, 1017, 1340, 1428, 488, 1081, 1060], "goals": [1764, 2240, 1008, 672, 1568, 1848, 924, 1624, 1232, 1512, 1176, 1568, 1540, 616, 1232, 1316], "spend": [3482.49, 3482.49, 3033.15, 1928.63, 3033.15, 3033.15, 3260.57, 3260.57, 3260.57, 3260.57, 4832.24, 4832.24, 2051.27, 8650.31, 4326.11, 5293.02], "pct": [83.4, 94.0, 83.6, 82.3, 83.0, 90.8, 79.4, 87.5, 77.4, 91.8, 86.5, 85.5, 92.7, 79.2, 87.7, 80.5]}, "Mar": {"visits": [1882, 2655, 950, 691, 1631, 1810, 960, 1627, 1219, 1879, 1133, 1537, 1669, 545, 1194, 1281], "goals": [1922, 2480, 1085, 713, 1674, 1984, 1023, 1705, 1271, 1643, 1271, 1674, 1674, 651, 1302, 1395], "spend": [4997.59, 4997.59, 3213.66, 1807.13, 3213.66, 3213.66, 2878.35, 2878.35, 2878.35, 2878.35, 5458.61, 5458.61, 1807.13, 7029.57, 4624.09, 3551.19], "pct": [97.9, 107.1, 87.6, 96.9, 97.4, 91.2, 93.8, 95.4, 95.9, 114.4, 89.1, 91.8, 99.7, 83.7, 91.7, 91.8]}, "Apr": {"visits": [1843, 2394, 966, 626, 1595, 1663, 888, 1560, 1042, 1677, 1014, 1295, 1510, 477, 952, 1042], "goals": [1770, 2340, 990, 630, 1530, 1860, 900, 1620, 1170, 1470, 1050, 1530, 1560, 600, 1170, 1290], "spend": [4427.96, 4427.96, 3172.83, 1303.1, 3172.83, 3172.83, 2930.75, 2930.75, 2930.75, 2930.75, 4914.58, 4914.58, 1303.1, 1550.23, 4247.9, 3541.6], "pct": [104.1, 102.3, 97.6, 99.4, 104.2, 89.4, 98.7, 96.3, 89.1, 114.1, 96.6, 84.6, 96.8, 79.5, 81.4, 80.8]}};
+const SC=[{"loc": "NE Philly", "cells": [{"v": 1611, "g": 1890, "pct": 85.2}, {"v": 1472, "g": 1764, "pct": 83.4}, {"v": 1882, "g": 1922, "pct": 97.9}, {"v": 1843, "g": 1770, "pct": 104.1}]}, {"loc": "Port Richmond", "cells": [{"v": 2216, "g": 2400, "pct": 92.3}, {"v": 2106, "g": 2240, "pct": 94.0}, {"v": 2655, "g": 2480, "pct": 107.1}, {"v": 2394, "g": 2340, "pct": 102.3}]}, {"loc": "Center City", "cells": [{"v": 1027, "g": 1110, "pct": 92.5}, {"v": 843, "g": 1008, "pct": 83.6}, {"v": 950, "g": 1085, "pct": 87.6}, {"v": 966, "g": 990, "pct": 97.6}]}, {"loc": "Center City \u2013 East", "cells": [{"v": 620, "g": 720, "pct": 86.1}, {"v": 553, "g": 672, "pct": 82.3}, {"v": 691, "g": 713, "pct": 96.9}, {"v": 626, "g": 630, "pct": 99.4}]}, {"loc": "Spring Garden", "cells": [{"v": 1564, "g": 1680, "pct": 93.1}, {"v": 1302, "g": 1568, "pct": 83.0}, {"v": 1631, "g": 1674, "pct": 97.4}, {"v": 1595, "g": 1530, "pct": 104.2}]}, {"loc": "South Philly", "cells": [{"v": 1870, "g": 2010, "pct": 93.0}, {"v": 1678, "g": 1848, "pct": 90.8}, {"v": 1810, "g": 1984, "pct": 91.2}, {"v": 1663, "g": 1860, "pct": 89.4}]}, {"loc": "PCOM", "cells": [{"v": 775, "g": 960, "pct": 80.7}, {"v": 734, "g": 924, "pct": 79.4}, {"v": 960, "g": 1023, "pct": 93.8}, {"v": 888, "g": 900, "pct": 98.7}]}, {"loc": "University City", "cells": [{"v": 1584, "g": 1680, "pct": 94.3}, {"v": 1421, "g": 1624, "pct": 87.5}, {"v": 1627, "g": 1705, "pct": 95.4}, {"v": 1560, "g": 1620, "pct": 96.3}]}, {"loc": "Roxborough", "cells": [{"v": 1097, "g": 1350, "pct": 81.3}, {"v": 954, "g": 1232, "pct": 77.4}, {"v": 1219, "g": 1271, "pct": 95.9}, {"v": 1042, "g": 1170, "pct": 89.1}]}, {"loc": "West Philly", "cells": [{"v": 1541, "g": 1620, "pct": 95.1}, {"v": 1388, "g": 1512, "pct": 91.8}, {"v": 1879, "g": 1643, "pct": 114.4}, {"v": 1677, "g": 1470, "pct": 114.1}]}, {"loc": "Havertown", "cells": [{"v": 1103, "g": 1260, "pct": 87.5}, {"v": 1017, "g": 1176, "pct": 86.5}, {"v": 1133, "g": 1271, "pct": 89.1}, {"v": 1014, "g": 1050, "pct": 96.6}]}, {"loc": "Ridley", "cells": [{"v": 1456, "g": 1680, "pct": 86.7}, {"v": 1340, "g": 1568, "pct": 85.5}, {"v": 1537, "g": 1674, "pct": 91.8}, {"v": 1295, "g": 1530, "pct": 84.6}]}, {"loc": "Brookhaven", "cells": [{"v": 1580, "g": 1650, "pct": 95.8}, {"v": 1428, "g": 1540, "pct": 92.7}, {"v": 1669, "g": 1674, "pct": 99.7}, {"v": 1510, "g": 1560, "pct": 96.8}]}, {"loc": "Radnor", "cells": [{"v": 566, "g": 660, "pct": 85.8}, {"v": 488, "g": 616, "pct": 79.2}, {"v": 545, "g": 651, "pct": 83.7}, {"v": 477, "g": 600, "pct": 79.5}]}, {"loc": "Blue Bell", "cells": [{"v": 1083, "g": 1350, "pct": 80.2}, {"v": 1081, "g": 1232, "pct": 87.7}, {"v": 1194, "g": 1302, "pct": 91.7}, {"v": 952, "g": 1170, "pct": 81.4}]}, {"loc": "Bensalem", "cells": [{"v": 1237, "g": 1380, "pct": 89.6}, {"v": 1060, "g": 1316, "pct": 80.5}, {"v": 1281, "g": 1395, "pct": 91.8}, {"v": 1042, "g": 1290, "pct": 80.8}]}];
+const CORR=[{"loc": "NE Philly", "avgSpend": 4354.82, "avgVisits": 1702.0, "r": 0.845, "cpv": 2.56}, {"loc": "Port Richmond", "avgSpend": 4354.82, "avgVisits": 2342.8, "r": 0.859, "cpv": 1.86}, {"loc": "Center City", "avgSpend": 3333.58, "avgVisits": 946.5, "r": 0.819, "cpv": 3.52}, {"loc": "Center City \u2013 East", "avgSpend": 1587.16, "avgVisits": 622.5, "r": -0.162, "cpv": 2.55}, {"loc": "Spring Garden", "avgSpend": 3333.58, "avgVisits": 1523.0, "r": 0.37, "cpv": 2.19}, {"loc": "South Philly", "avgSpend": 3333.58, "avgVisits": 1755.2, "r": 0.819, "cpv": 1.9}, {"loc": "PCOM", "avgSpend": 2944.83, "avgVisits": 839.2, "r": -0.375, "cpv": 3.51}, {"loc": "University City", "avgSpend": 2944.83, "avgVisits": 1548.0, "r": -0.876, "cpv": 1.9}, {"loc": "Roxborough", "avgSpend": 2944.83, "avgVisits": 1078.0, "r": -0.684, "cpv": 2.73}, {"loc": "West Philly", "avgSpend": 2944.83, "avgVisits": 1621.2, "r": -0.504, "cpv": 1.82}, {"loc": "Havertown", "avgSpend": 5103.74, "avgVisits": 1066.8, "r": 0.978, "cpv": 4.78}, {"loc": "Ridley", "avgSpend": 5103.74, "avgVisits": 1407.0, "r": 0.958, "cpv": 3.63}, {"loc": "Brookhaven", "avgSpend": 1617.82, "avgVisits": 1546.8, "r": -0.235, "cpv": 1.05}, {"loc": "Radnor", "avgSpend": 5895.27, "avgVisits": 519.0, "r": 0.374, "cpv": 11.36}, {"loc": "Blue Bell", "avgSpend": 4184.11, "avgVisits": 1077.5, "r": 0.294, "cpv": 3.88}, {"loc": "Bensalem", "avgSpend": 4250.86, "avgVisits": 1155.0, "r": -0.245, "cpv": 3.68}];
+const CAMP_SC=[{"name": "Northeast Philly", "cells": [{"consolidated": false, "v": 3827, "g": 4290, "pct": 89.2, "spend": 6402.98}, {"consolidated": false, "v": 3578, "g": 4004, "pct": 89.4, "spend": 3107.71}, {"consolidated": false, "v": 4537, "g": 4402, "pct": 103.1, "spend": 6380.91}, {"consolidated": false, "v": 4237, "g": 4110, "pct": 103.1, "spend": 6249.71}]}, {"name": "Center City", "cells": [{"consolidated": false, "v": 5081, "g": 5520, "pct": 92.0, "spend": 10419.65}, {"consolidated": false, "v": 4376, "g": 5096, "pct": 85.9, "spend": 4418.06}, {"consolidated": false, "v": 5082, "g": 5456, "pct": 93.1, "spend": 5626.13}, {"consolidated": false, "v": 4850, "g": 5010, "pct": 96.8, "spend": 7478.89}]}, {"name": "West Philly Group", "cells": [{"consolidated": false, "v": 4997, "g": 5610, "pct": 89.1, "spend": 5599.56}, {"consolidated": false, "v": 4497, "g": 5292, "pct": 85.0, "spend": 5327.74}, {"consolidated": false, "v": 5685, "g": 5642, "pct": 100.8, "spend": 4284.88}, {"consolidated": false, "v": 5167, "g": 5160, "pct": 100.1, "spend": 6510.6}]}, {"name": "Delaware", "cells": [{"consolidated": false, "v": 4139, "g": 4590, "pct": 90.2, "spend": 7799.52}, {"consolidated": false, "v": 3785, "g": 4284, "pct": 88.4, "spend": 5929.87}, {"consolidated": false, "v": 4339, "g": 4619, "pct": 93.9, "spend": 7302.95}, {"consolidated": false, "v": 4296, "g": 4740, "pct": 90.6, "spend": 7470.09}]}, {"name": "Radnor", "cells": [{"consolidated": false, "v": 566, "g": 660, "pct": 85.8, "spend": 5041.19}, {"consolidated": false, "v": 488, "g": 616, "pct": 79.2, "spend": 6721.68}, {"consolidated": false, "v": 545, "g": 651, "pct": 83.7, "spend": 5222.44}, {"consolidated": true}]}, {"name": "Montgomery", "cells": [{"consolidated": false, "v": 1083, "g": 1350, "pct": 80.2, "spend": 2228.58}, {"consolidated": false, "v": 1081, "g": 1232, "pct": 87.7, "spend": 2397.48}, {"consolidated": false, "v": 1194, "g": 1302, "pct": 91.7, "spend": 2816.96}, {"consolidated": false, "v": 952, "g": 1170, "pct": 81.4, "spend": 2944.8}]}, {"name": "Bucks", "cells": [{"consolidated": false, "v": 1237, "g": 1380, "pct": 89.6, "spend": 3307.85}, {"consolidated": false, "v": 1060, "g": 1316, "pct": 80.5, "spend": 3364.39}, {"consolidated": false, "v": 1281, "g": 1395, "pct": 91.8, "spend": 1744.06}, {"consolidated": false, "v": 1042, "g": 1290, "pct": 80.8, "spend": 2238.5}]}];
+const CAMP={"Jan": {"names": ["Northeast Philly", "Center City", "West Philly Group", "Delaware", "Radnor", "Montgomery", "Bucks"], "visits": [3827, 5081, 4997, 4139, 566, 1083, 1237], "goals": [4290, 5520, 5610, 4590, 660, 1350, 1380], "spend": [6402.98, 10419.65, 5599.56, 7799.52, 5041.19, 2228.58, 3307.85], "pct": [89.2, 92.0, 89.1, 90.2, 85.8, 80.2, 89.6]}, "Feb": {"names": ["Northeast Philly", "Center City", "West Philly Group", "Delaware", "Radnor", "Montgomery", "Bucks"], "visits": [3578, 4376, 4497, 3785, 488, 1081, 1060], "goals": [4004, 5096, 5292, 4284, 616, 1232, 1316], "spend": [3107.71, 4418.06, 5327.74, 5929.87, 6721.68, 2397.48, 3364.39], "pct": [89.4, 85.9, 85.0, 88.4, 79.2, 87.7, 80.5]}, "Mar": {"names": ["Northeast Philly", "Center City", "West Philly Group", "Delaware", "Radnor", "Montgomery", "Bucks"], "visits": [4537, 5082, 5685, 4339, 545, 1194, 1281], "goals": [4402, 5456, 5642, 4619, 651, 1302, 1395], "spend": [6380.91, 5626.13, 4284.88, 7302.95, 5222.44, 2816.96, 1744.06], "pct": [103.1, 93.1, 100.8, 93.9, 83.7, 91.7, 91.8]}, "Apr": {"names": ["Northeast Philly", "Center City", "West Philly Group", "Delaware", "Montgomery", "Bucks"], "visits": [4237, 4850, 5167, 4296, 952, 1042], "goals": [4110, 5010, 5160, 4740, 1170, 1290], "spend": [6249.71, 7478.89, 6510.6, 7470.09, 2944.8, 2238.5], "pct": [103.1, 96.8, 100.1, 90.6, 81.4, 80.8]}};
+const GROUPS=[{"name": "Northeast Philly", "locs": ["NE Philly", "Port Richmond"], "color": "#f97316"}, {"name": "Center City", "locs": ["Center City", "Center City \u2013 East", "Spring Garden", "South Philly"], "color": "#3b82f6"}, {"name": "West Philly Group", "locs": ["PCOM", "University City", "Roxborough", "West Philly"], "color": "#7c3aed"}, {"name": "Delaware County", "locs": ["Havertown", "Ridley", "Brookhaven", "Radnor"], "color": "#14b8a6"}, {"name": "Montgomery", "locs": ["Blue Bell"], "color": "#f59e0b"}, {"name": "Bucks", "locs": ["Bensalem"], "color": "#ec4899"}];
+const COLORS=["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#6366f1", "#14b8a6", "#e11d48", "#0ea5e9", "#d97706", "#7c3aed", "#059669"];
+let CUR = 'Jan';
+
+// ── Scorecard (location) grouped by campaign ─────────────────────────────
+const scBody = document.getElementById('sc-body');
+const scByLoc = {};
+SC.forEach(row => { scByLoc[row.loc] = row; });
+GROUPS.forEach(group => {
+  const hdr = document.createElement('tr');
+  hdr.className = 'grp-hdr';
+  hdr.innerHTML = '<td colspan="5" style="background:'+group.color+'12;border-left:4px solid '+group.color+'">'
+    + '<div class="grp-label"><span class="grp-dot" style="background:'+group.color+'"></span>'
+    + group.name + ' Campaign</div></td>';
+  scBody.appendChild(hdr);
+  group.locs.forEach(locName => {
+    const row = scByLoc[locName]; if (!row) return;
+    const tr = document.createElement('tr');
+    let h = '<td class="lc" style="border-left:4px solid '+group.color+'40;padding-left:14px">'+row.loc+'</td>';
+    row.cells.forEach((c, mi) => {
+      const vc = c.pct>=100?'gn':c.pct>=90?'yw':'rd';
+      const bc = c.pct>=100?'bgn':c.pct>=90?'byw':'brd';
+      const w  = Math.min(c.pct,100).toFixed(1);
+      h += '<td data-mi="'+mi+'"><div class="cv">'
+         + '<div class="cv-n '+vc+'">'+c.v.toLocaleString()+'</div>'
+         + '<div class="cv-g">/ '+c.g.toLocaleString()+'</div>'
+         + '<div class="bw"><div class="bf '+bc+'" style="width:'+w+'%"></div></div>'
+         + '</div></td>';
+    });
+    tr.innerHTML = h; scBody.appendChild(tr);
+  });
+});
+
+// ── Campaign scorecard ────────────────────────────────────────────────────
+const ctBody = document.getElementById('camp-sc-body');
+CAMP_SC.forEach(row => {
+  const tr = document.createElement('tr');
+  let h = '<td class="lc">'+row.name+'</td>';
+  row.cells.forEach((c, mi) => {
+    if (c.consolidated) {
+      h += '<td data-mi="'+mi+'"><div class="cv" style="opacity:.4">'
+         + '<div style="font-size:10.5px;font-style:italic;color:#64748b;text-align:center;line-height:1.5">Consol. into<br>Delaware</div>'
+         + '</div></td>';
+    } else {
+      const vc = c.pct>=100?'gn':c.pct>=90?'yw':'rd';
+      const bc = c.pct>=100?'bgn':c.pct>=90?'byw':'brd';
+      const w  = Math.min(c.pct,100).toFixed(1);
+      const sp = '$'+c.spend.toLocaleString('en-US',{maximumFractionDigits:0});
+      h += '<td data-mi="'+mi+'"><div class="cv">'
+         + '<div class="cv-n '+vc+'">'+c.v.toLocaleString()+' <span style="font-size:10px;font-weight:400;color:#94a3b8">/ '+c.g.toLocaleString()+'</span></div>'
+         + '<div style="font-size:11px;color:#7c3aed;font-weight:600;margin-top:1px">'+sp+'</div>'
+         + '<div class="bw"><div class="bf '+bc+'" style="width:'+w+'%"></div></div>'
+         + '</div></td>';
+    }
+  });
+  tr.innerHTML = h; ctBody.appendChild(tr);
+});
+
+// ── Highlight active scorecard column ────────────────────────────────────
+function highlightCols(m) {
+  const mi = ['Jan','Feb','Mar','Apr'].indexOf(m);
+  document.querySelectorAll('table.sc th, table.sc td').forEach(el => {
+    el.classList.remove('active-col');
+    if (parseInt(el.dataset.mi) === mi) el.classList.add('active-col');
+  });
+}
+highlightCols('Jan');
+
+// ── Shared helpers ────────────────────────────────────────────────────────
+function pctColors(pcts){ return pcts.map(p=>p>=100?'#10b981':p>=90?'#f59e0b':'#ef4444'); }
+function barColors(v,g){ return v.map((x,i)=>x>=g[i]?'#10b981':'#ef4444'); }
+
+// ── refLine plugin (dashed 100% line) ────────────────────────────────────
+const refLine = {
+  id:'refLine',
+  afterDraw(chart){
+    const sc=chart.scales.y; if(!sc) return;
+    const y=sc.getPixelForValue(100); const c=chart.ctx;
+    c.save(); c.beginPath();
+    c.moveTo(chart.chartArea.left,y); c.lineTo(chart.chartArea.right,y);
+    c.strokeStyle='rgba(15,23,42,0.2)'; c.lineWidth=1.5; c.setLineDash([5,4]); c.stroke();
+    c.font='bold 10px -apple-system,sans-serif'; c.fillStyle='rgba(15,23,42,0.35)';
+    c.fillText('100%', chart.chartArea.right+4, y+4); c.restore();
+  }
+};
+
+// ── groupSep plugin (dashed lines between campaign groups) ────────────────
+const SEP_POS = [1.5, 5.5, 9.5, 13.5, 14.5];
+const groupSep = {
+  id:'groupSep',
+  afterDraw(chart){
+    const {ctx, chartArea, scales} = chart;
+    const isHoriz = chart.config.options.indexAxis === 'y';
+    const scale   = isHoriz ? scales.y : scales.x;
+    if (!scale) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(100,116,139,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    SEP_POS.forEach(pos => {
+      const px = scale.getPixelForValue(pos);
+      ctx.beginPath();
+      if (isHoriz) {
+        ctx.moveTo(chartArea.left - 4, px);
+        ctx.lineTo(chartArea.right, px);
+      } else {
+        ctx.moveTo(px, chartArea.top);
+        ctx.lineTo(px, chartArea.bottom + 4);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+};
+
+// ── Chart 1: Visits vs Goal (grouped bars) ───────────────────────────────
+const chart1 = new Chart(document.getElementById('c1').getContext('2d'), {
+  type:'bar',
+  data:{ labels:LOCS, datasets:[
+    { label:'Actual Visits', data:DATA.Jan.visits, backgroundColor:barColors(DATA.Jan.visits,DATA.Jan.goals),
+      borderRadius:4, borderSkipped:false, barPercentage:.45, categoryPercentage:.8, order:2 },
+    { label:'Visit Goal', data:DATA.Jan.goals, backgroundColor:'rgba(226,232,240,0.7)',
+      borderColor:'#94a3b8', borderWidth:1, borderRadius:4, borderSkipped:false,
+      barPercentage:.45, categoryPercentage:.8, order:3 }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx=>' '+ctx.dataset.label+': '+ctx.raw.toLocaleString(),
+        afterBody: items=>{
+          const v=items[0].raw, g=items[1]?items[1].raw:0; if(!g) return [];
+          const diff=v-g;
+          return [' → '+(v/g*100).toFixed(1)+'% of goal ('+(diff>=0?'+':'')+diff.toLocaleString()+')'];
+        }
+      }}
+    },
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b',maxRotation:35,minRotation:35}},
+      y:{grid:{color:'#f1f5f9'}, ticks:{font:{size:11},color:'#64748b',callback:v=>v.toLocaleString()},
+         title:{display:true,text:'Monthly Visits',color:'#94a3b8',font:{size:11}}}
+    }
+  },
+  plugins:[groupSep]
+});
+
+// ── Chart 2: % of Goal + Spend line (locations) ──────────────────────────
+const chart2 = new Chart(document.getElementById('c2').getContext('2d'), {
+  data:{ labels:LOCS, datasets:[
+    { type:'bar', label:'% of Goal', data:DATA.Jan.pct,
+      backgroundColor:pctColors(DATA.Jan.pct), borderRadius:4, borderSkipped:false,
+      yAxisID:'y', order:2 },
+    { type:'line', label:'Allocated Spend ($)', data:DATA.Jan.spend,
+      borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,0.1)',
+      pointBackgroundColor:'#7c3aed', pointBorderColor:'#fff', pointBorderWidth:2.5,
+      pointRadius:7, pointHoverRadius:10, borderWidth:4, tension:.4, fill:true,
+      yAxisID:'y1', order:1 }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx=>ctx.dataset.label==='% of Goal'
+          ?' % of Goal: '+ctx.raw+'%'
+          :' Allocated Spend: $'+ctx.raw.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+      }}
+    },
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b',maxRotation:35,minRotation:35}},
+      y:{grid:{color:'#f1f5f9'}, min:0, max:135,
+         ticks:{font:{size:11},color:'#64748b',callback:v=>v+'%'},
+         title:{display:true,text:'% of Visit Goal',color:'#94a3b8',font:{size:11}}},
+      y1:{position:'right', grid:{drawOnChartArea:false}, min:0,
+          ticks:{font:{size:11},color:'#7c3aed',callback:v=>'$'+v.toLocaleString()},
+          title:{display:true,text:'Allocated Spend ($)',color:'#7c3aed',font:{size:11}}}
+    }
+  },
+  plugins:[refLine, groupSep]
+});
+
+// ── Chart 3: Campaign % of Goal + Spend line ─────────────────────────────
+const chart3 = new Chart(document.getElementById('c3').getContext('2d'), {
+  data:{ labels:CAMP.Jan.names, datasets:[
+    { type:'bar', label:'% of Goal', data:CAMP.Jan.pct,
+      backgroundColor:pctColors(CAMP.Jan.pct), borderRadius:5, borderSkipped:false,
+      yAxisID:'y', order:2, barPercentage:.6 },
+    { type:'line', label:'Campaign Spend ($)', data:CAMP.Jan.spend,
+      borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,0.1)',
+      pointBackgroundColor:'#7c3aed', pointBorderColor:'#fff', pointBorderWidth:2.5,
+      pointRadius:8, pointHoverRadius:11, borderWidth:4, tension:.35, fill:true,
+      yAxisID:'y1', order:1 }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        title: items=>items[0].label,
+        label: ctx=>{
+          if(ctx.dataset.label==='% of Goal'){
+            const d=CAMP[CUR]; const i=ctx.dataIndex; const diff=d.visits[i]-d.goals[i];
+            return [' % of Goal: '+ctx.raw+'%',
+                    ' Visits: '+d.visits[i].toLocaleString()+' / '+d.goals[i].toLocaleString(),
+                    ' vs Goal: '+(diff>=0?'+':'')+diff.toLocaleString()];
+          }
+          return ' Campaign Spend: $'+ctx.raw.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        }
+      }}
+    },
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:13},color:'#374151'}},
+      y:{grid:{color:'#f1f5f9'}, min:0, max:135,
+         ticks:{font:{size:11},color:'#64748b',callback:v=>v+'%'},
+         title:{display:true,text:'% of Visit Goal',color:'#94a3b8',font:{size:11}}},
+      y1:{position:'right', grid:{drawOnChartArea:false}, min:0,
+          ticks:{font:{size:11},color:'#7c3aed',callback:v=>'$'+v.toLocaleString()},
+          title:{display:true,text:'Campaign Spend ($)',color:'#7c3aed',font:{size:11}}}
+    }
+  },
+  plugins:[refLine]
+});
+
+// ── Chart 4a: Efficiency (visits / $1k) for selected month ──────────────
+function effDataFor(m) {
+  const d = DATA[m];
+  return LOCS.map((loc,i) => ({
+    loc, vp1k: d.spend[i]>0 ? Math.round(d.visits[i]/(d.spend[i]/1000)*10)/10 : 0,
+    spend: d.spend[i], visits: d.visits[i],
+    cpv: d.visits[i]>0 ? Math.round(d.spend[i]/d.visits[i]*100)/100 : 0
+  }));
+}
+function effColors(rows) {
+  const eMax = Math.max(...rows.map(r=>r.vp1k), 0.001);
+  return rows.map(r => { const rt=r.vp1k/eMax; return rt>=.7?'#10b981':rt>=.4?'#3b82f6':'#94a3b8'; });
+}
+const eff0rows = effDataFor('Jan');
+const chart4a = new Chart(document.getElementById('c4a').getContext('2d'), {
+  type:'bar',
+  data:{ labels:LOCS, datasets:[{
+    label:'Visits / $1K', data:eff0rows.map(r=>r.vp1k), backgroundColor:effColors(eff0rows),
+    borderRadius:4, borderSkipped:false
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx=>{
+          const r=chart4a._rows[ctx.dataIndex];
+          return [' Visits/$1K: '+ctx.raw.toFixed(1),
+                  ' Spend: $'+r.spend.toLocaleString('en-US',{maximumFractionDigits:0}),
+                  ' Visits: '+r.visits.toLocaleString(),
+                  ' Cost/visit: $'+r.cpv.toFixed(2)];
+        }
+      }}
+    },
+    scales:{
+      x:{grid:{color:'#f1f5f9'}, ticks:{font:{size:10},color:'#64748b'},
+         title:{display:true,text:'Visits per $1,000 Allocated Spend',color:'#94a3b8',font:{size:11}}},
+      y:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b'}}
+    }
+  },
+  plugins:[groupSep]
+});
+chart4a._rows = eff0rows;
+
+// ── Chart 4b: Pearson r (static — group order) ───────────────────────────
+const chart4b = new Chart(document.getElementById('c4b').getContext('2d'), {
+  type:'bar',
+  data:{ labels:LOCS, datasets:[{
+    label:'Pearson r', data:CORR.map(d=>d.r),
+    backgroundColor:CORR.map(d=>d.r>=.7?'#10b981':d.r>=.3?'#f59e0b':d.r>=0?'#94a3b8':'#ef4444'),
+    borderRadius:4, borderSkipped:false
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx=>{
+          const d=CORR[ctx.dataIndex];
+          return [' r = '+ctx.raw.toFixed(3),
+                  ' Avg $'+d.avgSpend.toLocaleString('en-US',{maximumFractionDigits:0})+'/mo',
+                  ' $'+d.cpv.toFixed(2)+' / visit'];
+        }
+      }}
+    },
+    scales:{
+      x:{min:-1,max:1, grid:{color:'#f1f5f9'}, ticks:{font:{size:10},color:'#64748b'},
+         title:{display:true,text:'Pearson r (spend vs. visits across Jan–Apr)',color:'#94a3b8',font:{size:11}}},
+      y:{grid:{display:false}, ticks:{font:{size:11},color:'#64748b'}}
+    }
+  },
+  plugins:[groupSep]
+});
+
+// ── Global month switcher ────────────────────────────────────────────────
+function setMonth(m, btn) {
+  CUR = m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  highlightCols(m);
+
+  // Chart 1
+  const d1 = DATA[m];
+  chart1.data.datasets[0].data = d1.visits;
+  chart1.data.datasets[0].backgroundColor = barColors(d1.visits, d1.goals);
+  chart1.data.datasets[1].data = d1.goals;
+  chart1.update();
+
+  // Chart 2
+  chart2.data.datasets[0].data = d1.pct;
+  chart2.data.datasets[0].backgroundColor = pctColors(d1.pct);
+  chart2.data.datasets[1].data = d1.spend;
+  chart2.update();
+
+  // Chart 3 — labels change in April (Radnor gone)
+  const dc = CAMP[m];
+  chart3.data.labels = dc.names;
+  chart3.data.datasets[0].data = dc.pct;
+  chart3.data.datasets[0].backgroundColor = pctColors(dc.pct);
+  chart3.data.datasets[1].data = dc.spend;
+  chart3.update();
+
+  // Chart 4a — efficiency for this month (labels stay static)
+  const effRows = effDataFor(m);
+  chart4a.data.datasets[0].data = effRows.map(r=>r.vp1k);
+  chart4a.data.datasets[0].backgroundColor = effColors(effRows);
+  chart4a._rows = effRows;
+  chart4a.update();
+}
+</script>
+</body>
+</html>
